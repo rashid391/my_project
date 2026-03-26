@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result - Diabetes Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .result-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .positive {
+            color: #e74c3c;
+        }
+
+        .negative {
+            color: #27ae60;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .confidence {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .data-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .data-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+
+        .data-value {
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .disclaimer {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #856404;
+        }
+
+        .disclaimer h4 {
+            margin-bottom: 10px;
+            color: #856404;
+        }
+
+        .disclaimer p {
+            line-height: 1.6;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .btn-container {
+                flex-direction: column;
+            }
+            
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="result-header">
+            {% if result.prediction == 'Diabetes' %}
+                <div class="result-icon positive">⚠️</div>
+            {% else %}
+                <div class="result-icon negative">✅</div>
+            {% endif %}
+            
+            <h1>{{ result.prediction }}</h1>
+            <div class="confidence">Confidence: {{ result.confidence }}</div>
+        </div>
+
+        <div class="result-card">
+            <h3>Prediction Summary</h3>
+            <p><strong>Result:</strong> {{ result.prediction }}</p>
+            <p><strong>Confidence Level:</strong> {{ result.confidence }}</p>
+            <p><strong>Probability:</strong> {{ "%.2f"|format(result.probability * 100) }}%</p>
+        </div>
+
+        <div class="result-card">
+            <h3>Input Data</h3>
+            <div class="data-grid">
+                <div class="data-item">
+                    <div class="data-label">Age</div>
+                    <div class="data-value">{{ "%.1f"|format(data.age) }} years</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Sex</div>
+                    <div class="data-value">{% if data.sex == 1 %}Male{% else %}Female{% endif %}</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">BMI</div>
+                    <div class="data-value">{{ "%.1f"|format(data.bmi) }} kg/m²</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Blood Pressure</div>
+                    <div class="data-value">{{ "%.1f"|format(data.bp) }} mm Hg</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Total Cholesterol</div>
+                    <div class="data-value">{{ "%.1f"|format(data.s1) }} mg/dL</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">LDL</div>
+                    <div class="data-value">{{ "%.1f"|format(data.s2) }} mg/dL</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">HDL</div>
+                    <div class="data-value">{{ "%.1f"|format(data.s3) }} mg/dL</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Triglycerides</div>
+                    <div class="data-value">{{ "%.1f"|format(data.s4) }} mg/dL</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Blood Glucose 1</div>
+                    <div class="data-value">{{ "%.1f"|format(data.s5) }} mg/dL</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Blood Glucose 2</div>
+                    <div class="data-value">{{ "%.1f"|format(data.s6) }} mg/dL</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="disclaimer">
+            <h4>⚠️ Medical Disclaimer</h4>
+            <p>This prediction is for educational purposes only and should not be used as a substitute for professional medical advice, diagnosis, or treatment. Always consult with qualified healthcare providers for any medical concerns or before making any decisions related to your health.</p>
+        </div>
+
+        <div class="btn-container">
+            <a href="/" class="btn btn-primary">New Prediction</a>
+            <button onclick="window.print()" class="btn btn-secondary">Print Results</button>
+        </div>
+    </div>
+</body>
+</html>
